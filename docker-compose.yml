@@ -1,0 +1,36 @@
+services:
+    mysql:
+        image: mysql:8.0
+        container_name: mysql-node
+        restart: always
+        environment:
+              MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+              MYSQL_DATABASE: ${MYSQL_DATABASE}
+        ports:
+            - "3309:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+            - ./init-scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+    phpmyadmin:
+        image: phpmyadmin:latest
+        container_name: phpmyadmin-node
+        restart: always
+        environment:
+            PMA_HOST: mysql
+            PMA_PORT: 3306
+        ports:
+            - "8080:80"
+
+    nodeapp:
+        build: ./node-app
+        container_name: nodeapp
+        depends_on:
+            - mysql
+        ports:
+            - "3000:3000"
+        env_file:
+            - ./.env
+
+volumes:
+    mysql_data:
